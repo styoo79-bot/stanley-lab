@@ -254,7 +254,7 @@ function validBook(data){
  const num=n=>Number.isSafeInteger(n)&&Math.abs(n)<1e14
  const label=s=>typeof s==='string'&&s.trim()&&s.length<=80
  return data.format==='stanley-v1'&&Array.isArray(data.accounts)&&data.accounts.length>0&&data.accounts.length<=100&&data.accounts.every(([name,v,g,r,rows,type])=>
- label(name)&&num(v)&&v>0&&num(g)&&Number.isFinite(r)&&(!type||type==='납입')&&Array.isArray(rows)&&rows.every(([s,q,p,h,t,a])=>label(s)&&num(q)&&q>0&&num(p)&&p>=0&&num(q*p)&&num(h)&&Number.isFinite(t)&&(a==null||num(a)))&&rows.reduce((sum,x)=>sum+x[1]*x[2],0)<=v)
+ label(name)&&num(v)&&v>0&&num(g)&&Number.isFinite(r)&&(!type||type==='납입')&&Array.isArray(rows)&&rows.every(([s,q,p,h,t,a,kind])=>(kind==null||(kind==="fund"&&q===1))&&label(s)&&num(q)&&q>0&&num(p)&&p>=0&&num(q*p)&&num(h)&&Number.isFinite(t)&&(a==null||num(a)))&&rows.reduce((sum,x)=>sum+x[1]*x[2],0)<=v)
 }
 function drawBook(){
  panel.replaceChildren()
@@ -274,10 +274,10 @@ function drawBook(){
  book.forEach(([name,v,g,r,rows],i)=>{
   const piece=node(bar,'span','');piece.style.width=v/total*100+'%';piece.style.background=colors[i%5]
   remainder+=v
-  rows.forEach(([s,q,p,h,t,a])=>{
+  rows.forEach(([s,q,p,h,t,a,kind])=>{
    remainder-=q*p
-   if(!groups.has(s))groups.set(s,{v:0,q:0,h:0,parts:[]})
-   let item=groups.get(s);item.v+=q*p;item.q+=q;item.h+=h;item.parts.push([name,q,p,h,t,a])
+   const key=JSON.stringify([s,kind]);if(!groups.has(key))groups.set(key,{name:s,kind,v:0,q:0,h:0,parts:[]})
+   let item=groups.get(key);item.v+=q*p;item.q+=q;item.h+=h;item.parts.push([name,q,p,h,t,a,kind])
   })
  })
  for(const [basis,title] of [[false,'평가손익'],[true,'납입액 대비 증감']]){
@@ -300,8 +300,9 @@ function drawBook(){
   gain(head,h,t)
   return det
  }
- function detail(el,[s,q,p,h,t,a]){
+ function detail(el,[s,q,p,h,t,a,kind]){
   const row=node(el,'article','')
+  if(kind==='fund'){node(row,'strong',s+' · 펀드');node(row,'div','평가금액 '+won(p));gain(row,h,t);return}
   node(row,'strong',s+' · '+q.toLocaleString('ko-KR')+'주')
   node(row,'div',won(q*p)+' · 주당 '+won(p))
   if(a!=null)node(row,'div','평균단가 '+won(a))
@@ -316,8 +317,8 @@ function drawBook(){
  })
  else{
   if(remainder)node(panel,'p','종목별 합산에서 상세 미확인 '+won(remainder)+' 제외')
-  ;[...groups].sort((a,b)=>b[1].v-a[1].v).forEach(([name,x])=>{
-   const det=line(name,x.v,x.q.toLocaleString('ko-KR')+'주',x.h,null)
+  ;[...groups].sort((a,b)=>b[1].v-a[1].v).forEach(([,x])=>{
+   const det=line(x.name,x.v,x.kind==="fund"?"펀드":x.q.toLocaleString('ko-KR')+'주',x.h,null)
    x.parts.forEach(part=>detail(det,part))
   })
  }
