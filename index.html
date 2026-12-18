@@ -42,6 +42,25 @@ dialog.guam{width:min(94%,600px);max-height:90dvh;overscroll-behavior:contain}
 #portfolio label{flex:1;min-width:0}
 #storageMsg{color:#a33}
 @media(max-width:420px){#portfolio{padding:16px}}
+#portfolio{width:min(94%,620px);font-variant-numeric:tabular-nums}
+#portfolio .line{margin:0 0 12px}
+#portfolio #loadBook,#portfolio .bookModes button[aria-pressed=true]{background:#086b60;color:white;border-radius:10px;padding:12px 16px;font-size:15px}
+#portfolio p,#bookMsg{font-size:13px;line-height:1.55;color:#56647a}
+#book{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.bookHero{background:#edf4ff;color:#18365e;border-radius:18px;padding:16px;margin:12px 0}
+.bookHero b{display:block;font-size:clamp(23px,6vw,32px);letter-spacing:-1px}
+.bookBar{display:flex;height:9px;border-radius:6px;overflow:hidden;margin:10px 0 14px}
+.bookModes{display:flex;background:#f4f6f9;border-radius:12px;padding:4px}
+.bookModes button{flex:1}
+#portfolio summary{cursor:pointer;list-style:none;padding:16px 0}
+#portfolio summary:before{content:'▸';float:right;margin-left:6px;color:#607797}
+#portfolio details[open]>summary:before{content:'▾'}
+#portfolio details{border-bottom:1px solid #e2e7ed}
+.bookTop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:16px}
+.bookTop strong[style]{padding-left:7px}
+#book article{background:#f7f9fc;padding:10px 14px}
+.negative{color:#1854b8}.positive{color:#b32542}
+#manual{margin-top:14px}
 </style>
 <header><a href="./" class="brand" id="home"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#284ef0"/><path fill="none" stroke="white" stroke-width="4" d="M26 10H14a4 4 0 0 0 0 8h8a4 4 0 0 1 0 8H10"/></svg>Stanley Lab</a><a href="https://github.com/styoo79-bot" target="_blank" rel="noopener">GitHub ↗</a></header>
 <main><section><canvas aria-hidden="true"></canvas><small>STANLEY’S PERSONAL PROJECTS</small><h1>Stanley Lab<span>.</span></h1><p>일상에 필요한 작은 도구들을 만듭니다.</p></section>
@@ -51,6 +70,10 @@ dialog.guam{width:min(94%,600px);max-height:90dvh;overscroll-behavior:contain}
 <dialog id="today" aria-labelledby="newsTitle"><div class="line"><h2 id="newsTitle">오늘의 이슈 10</h2><button aria-label="뉴스 닫기" id="endNews">×</button></div><p id="edition" role="status"></p><div id="briefs"></div></dialog>
 <dialog id="portfolio" aria-labelledby="portfolioTitle">
 <div class="line"><h2 id="portfolioTitle">내 투자현황</h2><button id="exitPortfolio" aria-label="투자현황 닫기">×</button></div>
+<button id="loadBook">내역 불러오기</button><input type="file" id="bookFile" style="display:none" accept=".json,application/json"><button id="clearBook" hidden>불러온 내역 지우기</button>
+<div role="status" id="bookMsg"></div>
+<p>개인용 JSON 파일을 선택하세요. 내역은 이 브라우저에만 저장됩니다. 공용 기기에서는 사용하지 마세요.</p>
+<div id="book"></div><details id="manual"><summary>직접 입력 · 파일과 별도 집계</summary>
 <div id="summary" aria-live="polite"></div>
 <form id="assetForm" autocomplete="off">
 <label>계좌 별칭 또는 종목명<input id="assetName" required maxlength="50" pattern=".*\S.*" placeholder="예) 연금저축"></label>
@@ -59,7 +82,7 @@ dialog.guam{width:min(94%,600px);max-height:90dvh;overscroll-behavior:contain}
 <button id="saveAsset">항목 추가</button> <button type="button" id="cancelEdit" hidden>취소</button>
 </form>
 <p>직접 입력한 금액은 이 브라우저에만 저장됩니다. 공용 기기에서는 입력을 피하세요. 사이트 데이터를 삭제하면 기록도 사라집니다.</p>
-<p role="alert" id="storageMsg"></p><div id="assets"></div>
+<p role="alert" id="storageMsg"></p><div id="assets"></div></details>
 </dialog>
 <script>
 const $=s=>document.querySelector(s), cv=$('canvas'), ctx=cv.getContext('2d')
@@ -79,7 +102,7 @@ for(let [x,y] of [[-191,-79],[176,70],[-58,-114]]){ctx.fillStyle='#b5ffdf';ctx.b
 new ResizeObserver(draw).observe(cv)
 const apps=[
 ['DAILY · 06:00 KST','오늘의 이슈 10','국내외 주요 소식 10건을 요약과 원문으로 살펴보세요.','#254cd8','#e8efff','M4 3h16v18H4z M8 8h8M8 12h8M8 16h5'],
-['PORTFOLIO','내 투자현황','계좌나 종목별로 원금과 평가금액을 입력하고 수익률을 확인하세요.','#057464','#def7ef','M3 4v17h18M6 15l5-6 4 3 6-8M15 4h6v6'],
+['PORTFOLIO','내 투자현황','계좌별 수익률과 종목별 보유 수량·평가금액을 확인하세요.','#057464','#def7ef','M3 4v17h18M6 15l5-6 4 3 6-8M15 4h6v6'],
 ['TRAVEL','여행준비','괌 숙소 비교, 여행 예산과 준비 체크리스트','#b85618','#ffeddc','M3 11l8-2 6-6q4-2 3 2l-5 7 1 8-2 1-4-7-5 2-2-1 4-2z']]
 $('#home').href=location.pathname
 $('#total').textContent=apps.length+'개 도구'
@@ -225,6 +248,103 @@ $('#exitPortfolio').onclick=()=>portfolio.close()
 portfolio.onclose=()=>{
  if(location.hash==='#portfolio')history.replaceState(null,'',location.pathname+location.search)
 }
+const bookKey='stanley-accounts-v1',panel=$('#book')
+let book=[],viewMode=0
+function validBook(data){
+ const num=n=>Number.isSafeInteger(n)&&Math.abs(n)<1e14
+ const label=s=>typeof s==='string'&&s.trim()&&s.length<=80
+ return data.format==='stanley-v1'&&Array.isArray(data.accounts)&&data.accounts.length>0&&data.accounts.length<=100&&data.accounts.every(([name,v,g,r,rows,type])=>
+ label(name)&&num(v)&&v>0&&num(g)&&Number.isFinite(r)&&(!type||type==='납입')&&Array.isArray(rows)&&rows.every(([s,q,p,h,t,a])=>label(s)&&num(q)&&q>0&&num(p)&&p>=0&&num(q*p)&&num(h)&&Number.isFinite(t)&&(a==null||num(a)))&&rows.reduce((sum,x)=>sum+x[1]*x[2],0)<=v)
+}
+function drawBook(){
+ panel.replaceChildren()
+ $('#manual').open=!book.length||holdings.length>0
+ $('#clearBook').hidden=!book.length
+ $('#loadBook').textContent=book.length?'파일 변경':'내역 불러오기'
+ if(!book.length)return
+ const sum=(xs,i)=>xs.reduce((s,x)=>s+x[i],0),total=sum(book,1)
+ const signed=x=>(x>0?'+':'')+won(x),pct=x=>(x>0?'+':'')+x.toFixed(2)+'%'
+ const colors=['#2457cb','#098477','#e2a436','#9558bf','#6486bc']
+ const hero=node(panel,'div','파일 기준 총 평가금액')
+ hero.className='bookHero'
+ node(hero,'b',won(total))
+ const bar=node(hero,'div','');bar.className='bookBar'
+ const groups=new Map()
+ let remainder=0
+ book.forEach(([name,v,g,r,rows],i)=>{
+  const piece=node(bar,'span','');piece.style.width=v/total*100+'%';piece.style.background=colors[i%5]
+  remainder+=v
+  rows.forEach(([s,q,p,h,t,a])=>{
+   remainder-=q*p
+   if(!groups.has(s))groups.set(s,{v:0,q:0,h:0,parts:[]})
+   let item=groups.get(s);item.v+=q*p;item.q+=q;item.h+=h;item.parts.push([name,q,p,h,t,a])
+  })
+ })
+ for(const [basis,title] of [[false,'평가손익'],[true,'납입액 대비 증감']]){
+  const part=book.filter(x=>(x[5]==='납입')===basis)
+  if(part.length)node(hero,'div',title+' · '+part.length+'계좌  '+signed(sum(part,2)))
+ }
+ const modes=node(panel,'div','');modes.className='bookModes'
+ ;['계좌별','종목별 합산'].forEach((s,i)=>{
+  const btn=node(modes,'button',s);btn.setAttribute('aria-pressed',i===viewMode)
+  btn.onclick=()=>{viewMode=i;drawBook()}
+ })
+ const gain=(el,h,t)=>{node(el,'div',signed(h)+(t==null?'':'  ('+pct(t)+')')).className=h<0?'negative':'positive'}
+ function line(name,v,desc,h,t,color){
+  const det=node(panel,'details',''),head=node(det,'summary','')
+  const top=node(head,'div','');top.className='bookTop'
+  const title=node(top,'strong',name)
+  if(color)title.style.borderLeft='5px solid '+color
+  node(top,'b',won(v))
+  node(head,'div',desc+' · 전체 '+(v*100/total).toFixed(2)+'%')
+  gain(head,h,t)
+  return det
+ }
+ function detail(el,[s,q,p,h,t,a]){
+  const row=node(el,'article','')
+  node(row,'strong',s+' · '+q.toLocaleString('ko-KR')+'주')
+  node(row,'div',won(q*p)+' · 주당 '+won(p))
+  if(a!=null)node(row,'div','평균단가 '+won(a))
+  gain(row,h,t)
+ }
+ if(!viewMode)book.forEach(([name,v,g,r,rows,type],i)=>{
+  const det=line(name,v,type?'납입액 기준':'평가손익',g,r,colors[i%5])
+  if(type)node(det,'p','총 납입액 '+won(v-g))
+  ;[...rows].sort((a,b)=>b[1]*b[2]-a[1]*a[2]).forEach(x=>detail(det,x))
+  const diff=v-rows.reduce((s,x)=>s+x[1]*x[2],0)
+  if(diff)node(det,'p','상세 미확인 '+won(diff)+' · 계좌 합계에 포함')
+ })
+ else{
+  if(remainder)node(panel,'p','종목별 합산에서 상세 미확인 '+won(remainder)+' 제외')
+  ;[...groups].sort((a,b)=>b[1].v-a[1].v).forEach(([name,x])=>{
+   const det=line(name,x.v,x.q.toLocaleString('ko-KR')+'주',x.h,null)
+   x.parts.forEach(part=>detail(det,part))
+  })
+ }
+ node(panel,'p','항목을 눌러 상세 내역을 확인하세요. 캡처 기준이며 실시간 시세와 연동되지 않습니다. … 표기는 잘린 이름으로, 표시명이 같으면 합산합니다. 수익률은 앱 표시 기준입니다.')
+}
+$('#loadBook').onclick=()=>$('#bookFile').click()
+$('#bookFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ const msg=$('#bookMsg')
+ try{
+  if(file.size>1000000)throw Error()
+  const data=JSON.parse(await file.text())
+  if(!validBook(data))throw Error()
+  if(book.length&&!confirm('가져온 계좌 내역을 새 파일로 바꿀까요? 직접 입력한 기록은 유지됩니다.'))return
+  book=data.accounts;viewMode=0;drawBook()
+  try{localStorage.setItem(bookKey,JSON.stringify(data));msg.textContent='이 브라우저에 저장했습니다.'}
+  catch{msg.textContent='저장할 수 없어 현재 화면에서만 표시합니다.'}
+ }catch{msg.textContent='계좌 내역 JSON 파일을 확인하세요.'}
+}
+$('#clearBook').onclick=()=>{
+ if(!confirm('이 브라우저에서 불러온 계좌 내역을 지울까요?'))return
+ try{localStorage.removeItem(bookKey);book=[];drawBook();$('#bookMsg').textContent=''}
+ catch{$('#bookMsg').textContent='브라우저 저장소를 확인하세요.'}
+}
+try{const data=JSON.parse(localStorage.getItem(bookKey)||'{}');if(validBook(data))book=data.accounts}
+catch{$('#bookMsg').textContent='저장된 계좌 내역을 읽을 수 없습니다.'}
 function routePortfolio(){
  if(location.hash!=='#portfolio'){portfolio.close();return}
  resetAsset()
@@ -233,7 +353,7 @@ function routePortfolio(){
   if(!Array.isArray(data)||!data.every(a=>typeof a.name==='string'&&Number.isSafeInteger(a.cost)&&a.cost>0&&Number.isSafeInteger(a.value)&&a.value>=0))throw Error()
   holdings=data
  }catch{$('#storageMsg').textContent='저장된 기록을 읽지 못했습니다. 브라우저 설정을 확인하세요.'}
- renderAssets();portfolio.showModal();portfolio.scrollTop=0
+ renderAssets();drawBook();portfolio.showModal();portfolio.scrollTop=0
 }
 window.addEventListener('hashchange',routePortfolio)
 routePortfolio()
