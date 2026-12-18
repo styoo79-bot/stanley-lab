@@ -6,6 +6,21 @@
 dialog{width:min(92%,480px);border:none;border-radius:24px;padding:26px;color:inherit}dialog::backdrop{background:#0a153477;backdrop-filter:blur(4px)}dialog .line{margin:0 0 15px}#close{font-size:28px}label{display:block;font-size:14px;margin-top:14px}input{display:block;width:100%;padding:11px;border-radius:10px;background:#f7f8fc;border:1px solid #dce1ee;margin-top:6px;min-width:0;font-size:16px}output{display:block;padding:18px;background:#eef3ff;color:#244ad4;font-weight:bold;font-size:20px;border-radius:14px;margin:20px 0 12px}dialog p{font-size:13px}#reset{padding:9px 0;color:#3453c6}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.card{padding:20px 45px 20px 92px}.card svg{position:absolute;left:20px;top:25px}.card b{font-size:20px;margin:4px 0}.card:after{right:16px;top:16px}section p{font-size:16px}}
 @media(max-width:620px){header{height:72px}.brand{font-size:20px}section{padding:32px 23px 210px;border-radius:22px}canvas{width:100%;top:auto;bottom:-5px;height:220px}h1{margin:12px 0 8px;font-size:clamp(39px,12vw,62px)}section p{font-size:14px}.line{margin:27px 0 14px}h2{font-size:22px}.grid{gap:12px}.card p{font-size:13px}.card{padding-left:78px;padding-right:28px}.card svg{left:15px;width:48px;height:48px}.tag{font-size:10px}footer{font-size:10px;margin-top:28px}dialog{padding:20px}}
+dialog.guam{width:min(94%,600px);max-height:90dvh;overscroll-behavior:contain}
+.guam .line{margin:0 0 12px}.guam h2{font-size:22px}.guam h3{font-size:16px;margin:20px 0 9px}
+.guide{border-radius:16px;padding:18px;background:linear-gradient(125deg,#094a69,#00796e);color:white}
+.guide small{color:#acf2e5;letter-spacing:1px}.guide strong{display:block;font-size:21px;margin:10px 0 5px}.guide p{color:#edffff}
+.guam table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;font-variant-numeric:tabular-nums}
+.guam th,.guam td{padding:10px 3px;border-bottom:1px solid #e5eaf2;text-align:right}
+.guam th:first-child{text-align:left}.guam td:nth-child(2){font-weight:bold;color:#1556b8}
+.guam details{padding:12px 0;border-bottom:1px solid #e5eaf2;font-size:14px}.guam summary{cursor:pointer;font-weight:bold}.guam details p{margin-top:8px}
+.guam label{display:flex;align-items:center;gap:10px;padding:10px 0;margin:0;cursor:pointer}
+.guam #budget input{width:55%;height:auto;margin-left:auto}.guam #diff{color:#05665b;font-weight:bold}.guam input{width:19px;height:19px;accent-color:#00796e;margin:0;flex:none}
+.guam input:checked+span{text-decoration:line-through;color:#657480}
+.guam output{font-size:15px;padding:12px;margin:10px 0;color:#05665b;background:#e5f5f3}
+.guam progress{width:100%;accent-color:#00796e;height:12px}
+.guam #reset{display:none}
+@media(max-width:420px){dialog.guam{padding:16px}.guam table{font-size:12px}.guide strong{font-size:18px}.guam h2{font-size:20px}}
 </style>
 <header><a href="./" class="brand" id="home"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#284ef0"/><path fill="none" stroke="white" stroke-width="4" d="M26 10H14a4 4 0 0 0 0 8h8a4 4 0 0 1 0 8H10"/></svg>Stanley Lab</a><a href="https://github.com/styoo79-bot" target="_blank" rel="noopener">GitHub ↗</a></header>
 <main><section><canvas aria-hidden="true"></canvas><small>STANLEY’S PERSONAL PROJECTS</small><h1>Stanley Lab<span>.</span></h1><p>일상에 필요한 작은 도구들을 만듭니다.</p></section>
@@ -30,29 +45,71 @@ for(let [x,y] of [[-191,-79],[176,70],[-58,-114]]){ctx.fillStyle='#b5ffdf';ctx.b
 new ResizeObserver(draw).observe(cv)
 const apps=[
 ['FINANCE','복리 계산기','매달 모은 돈이 얼마나 늘어날까요?','#2650dc','#eaf0ff','M3 3v18h18M6 15l5-5 3 3 7-8m-6 0h6v6'],
-['TRAVEL','여행 디데이','출발일까지 며칠 남았는지 계산해 보세요.','#b85618','#ffeddc','M3 11l8-2 6-6q4-2 3 2l-5 7 1 8-2 1-4-7-5 2-2-1 4-2z']]
+['TRAVEL','여행준비','괌 숙소 비교, 여행 예산과 준비 체크리스트','#b85618','#ffeddc','M3 11l8-2 6-6q4-2 3 2l-5 7 1 8-2 1-4-7-5 2-2-1 4-2z']]
 $('#home').href=location.href
 $('#total').textContent=apps.length+'개 도구'
 const dlg=$('dialog'),fields=$('#fields'),out=$('output'),note=$('#note')
 apps.forEach(([tag,title,desc,fg,bg,path],i)=>{
 let b=document.createElement('button');b.className='card';b.style.cssText='--fg:'+fg+';--bg:'+bg
 b.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg><span class="tag">'+tag+'</span><b>'+title+'</b><p>'+desc+'</p>'
-b.onclick=()=>{openApp(i);dlg.showModal()};$('.grid').append(b)})
+b.onclick=()=>{openApp(i);dlg.showModal();dlg.scrollTop=0};$('.grid').append(b)})
 $('#close').onclick=()=>dlg.close()
-function openApp(i,reset=false){
+const guamGuide=`
+<div class="guide"><small>GUAM · TRAVEL GUIDE</small>
+<strong>괌 여행 준비</strong><p>숙소를 비교하고 예산과 예약 항목을 확인하세요.</p></div>
+<h3>숙소 선택 가이드</h3>
+<details open><summary>PIC 괌 · 워터파크와 리조트 식사</summary><p>물놀이와 식사를 한곳에서 해결하고 싶을 때 비교할 숙소입니다. 골드패스의 식당별 이용 조건과 도착일·출발일에 포함된 식사를 확인하세요.</p></details>
+<details><summary>힐튼 괌 · 이파오 해변 주변</summary><p>바다에서 열대어를 관찰하고 싶을 때 비교할 숙소입니다. 객실이 있는 건물에서 해변까지의 동선과 장비 대여 조건을 확인하세요.</p></details>
+<details><summary>호텔 니코 괌 · 바다 전망과 해변</summary><p>객실에서 보는 바다 전망과 해변 물놀이를 함께 고려할 때 비교할 숙소입니다. 조식 포함 요금과 라운지 이용 요금의 차이를 확인하세요.</p></details>
+<h3>개별 예약과 패키지 비교</h3>
+<p>같은 인원과 숙박 일수로 세금과 이동비까지 포함한 총액을 만 원 단위로 입력하세요. 금액은 저장하지 않습니다.</p>
+<div id="budget"><label>개별 예약<input type="number" min="0" step="0.01" placeholder="만 원"></label><label>패키지<input type="number" min="0" step="0.01" placeholder="만 원"></label></div>
+<p id="diff" aria-live="polite"></p>
+<h3>여행 준비 체크리스트</h3>
+<progress max="6" value="0" aria-label="여행 준비 진행률"></progress><div id="tasks"></div>`
+function openGuam(){
+fields.innerHTML=guamGuide
+fields.oninput=()=>{
+const values=[...fields.querySelectorAll('#budget input')]
+const diff=$('#diff')
+if(values.some(x=>!x.validity.valid||!x.value)){diff.textContent='두 금액을 모두 입력하세요.';return}
+const gap=Math.round((values[0].valueAsNumber-values[1].valueAsNumber)*10000)
+diff.textContent=gap===0?'두 비용이 같습니다.':(gap>0?'패키지가 ':'개별 예약이 ')+Math.abs(gap).toLocaleString('ko-KR')+'원 저렴합니다.'
+}
+const tasks=['항공권 총액과 수하물 조건 확인','객실 등급과 식사 포함 여부 확인','무료 취소 기한과 환불 조건 확인','여권 유효기간과 괌 입국 요건 확인','공항과 호텔 간 왕복 이동 예약','여행자보험과 해외 데이터 준비']
+const key='stanley-guam-checklist-v1'
+let saved=[],available=true
+try{let data=JSON.parse(localStorage.getItem(key));if(Array.isArray(data))saved=data}catch{available=false}
+const boxes=tasks.map((title,j)=>{
+const label=document.createElement('label')
+label.innerHTML='<input type="checkbox"><span>'+title+'</span>'
+$('#tasks').append(label)
+const box=label.firstChild
+box.checked=saved[j]===true
+box.onchange=()=>{try{localStorage.setItem(key,JSON.stringify(boxes.map(x=>x.checked)))}catch{available=false}refresh()}
+return box})
+function refresh(){
+const count=boxes.filter(x=>x.checked).length
+$('progress').value=count
+out.textContent='준비 완료 '+count+' / '+tasks.length
+note.textContent=available?'체크한 내용은 이 브라우저에만 저장됩니다.':'이 브라우저에서는 체크한 내용이 저장되지 않습니다.'}
+refresh()
+}
+function openApp(i){
+dlg.classList.toggle('guam',i===1)
+
 $('#title').textContent=apps[i][1]
+if(i===1)return openGuam()
 const num=(label,value,max,min=0,step=1)=>'<label>'+label+'<input type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" required></label>'
-fields.innerHTML=[num('시작 금액 (만원)',1000,1e7)+num('매월 납입액 (만원)',50,1e6)+num('연 수익률 (%)',5,100,-99,'any')+num('기간 (년)',10,100,1),'<label>출발일<input type="date" required></label>'][i]
-let inputs=[...fields.querySelectorAll('input')],key='stanley-lab-v1-2',save=i!==0
-if(save)try{if(reset)localStorage.removeItem(key);JSON.parse(localStorage.getItem(key)||'[]').forEach((v,j)=>inputs[j].value=v)}catch{save=false}
+fields.innerHTML=num('시작 금액 (만원)',1000,1e7)+num('매월 납입액 (만원)',50,1e6)+num('연 수익률 (%)',5,100,-99,'any')+num('기간 (년)',10,100,1)
+let inputs=[...fields.querySelectorAll('input')]
 function update(){
-if(save)try{localStorage.setItem(key,JSON.stringify(inputs.map(x=>x.value)))}catch{save=false}
-note.textContent=i===0?'월말 납입, 연 수익률을 월 복리로 환산한 세전 예시입니다. 입력값은 창을 닫으면 초기화됩니다.':save?'이 브라우저에만 자동 저장됩니다.':'저장할 수 없는 환경입니다. 창을 닫으면 기록이 사라집니다.'
-if(inputs.some(x=>!x.validity.valid)){out.textContent=i===1?'출발일을 선택하세요.':'금액, 수익률, 기간의 입력 범위를 확인하세요.';return}
+note.textContent='월말 납입, 연 수익률을 월 복리로 환산한 세전 예시입니다. 입력값은 창을 닫으면 초기화됩니다.'
+if(inputs.some(x=>!x.validity.valid)){out.textContent='금액, 수익률, 기간의 입력 범위를 확인하세요.';return}
 let v=inputs.map(x=>x.valueAsNumber)
 if(!i){let [a,b,r,y]=v,m=(1+r/100)**(1/12),s=a;for(let j=0;j<12*y;j++)s=s*m+b
 let fmt=n=>Math.round(n*10000).toLocaleString('ko-KR')+'원'
 out.textContent='예상 잔액 '+fmt(s);note.textContent='납입 원금 '+fmt(a+b*12*y)+' · 예상 손익 '+fmt(s-a-b*12*y)+'. '+note.textContent}
-if(i===1){let n=new Date(),days=(v[0]-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/86400000;out.textContent=days===0?'D-Day · 오늘 출발합니다!':days>0?'D−'+days+' · 출발까지 '+days+'일':'D+'+(-days)+' · 출발 후 '+(-days)+'일'}}
-fields.oninput=update;$('#reset').onclick=()=>openApp(i,true);update()}
+}
+fields.oninput=update;$('#reset').onclick=()=>openApp(i);update()}
 </script></html>
