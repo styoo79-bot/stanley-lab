@@ -21,12 +21,21 @@ dialog.guam{width:min(94%,600px);max-height:90dvh;overscroll-behavior:contain}
 .guam progress{width:100%;accent-color:#00796e;height:12px}
 
 @media(max-width:420px){dialog.guam{padding:16px}.guam table{font-size:12px}.guide strong{font-size:18px}.guam h2{font-size:20px}}
-@media(min-width:851px){.card{padding:26px 72px 26px 116px}.card svg{position:absolute;left:30px;top:50%;transform:translateY(-50%);width:62px;height:62px;margin:0}.card:after{top:50%;transform:translateY(-50%)}}</style>
+@media(min-width:851px){.card{padding:26px 72px 26px 116px}.card svg{position:absolute;left:30px;top:50%;transform:translateY(-50%);width:62px;height:62px;margin:0}.card:after{top:50%;transform:translateY(-50%)}}#today{width:min(95%,750px);max-height:90dvh;padding:0;overscroll-behavior:contain}
+#today .line{position:sticky;top:0;background:white;padding:20px 22px 14px;border-bottom:1px solid #e3e9f5;margin:0}
+#today .line button{font-size:28px}#edition{padding:12px 22px;background:#edf3ff;color:#2546a7;font-weight:bold}
+#briefs{padding:0 22px 18px}#briefs article{padding:18px 0 18px 39px;position:relative;border-bottom:1px solid #e0e7f4}
+#briefs strong{position:absolute;left:0;top:17px;color:#3457e2;font:700 20px monospace}
+#briefs small{color:#245bb0;letter-spacing:0}#briefs h3{margin:6px 0;font-size:18px;line-height:1.45}
+#briefs p{color:#48556d;font-size:15px}#briefs a{display:inline-block;color:#264dc4;font-size:13px;padding:10px 0 3px}
+@media(max-width:500px){#briefs{padding:0 14px}#briefs article{padding-left:30px}#briefs strong{font-size:17px}#briefs h3{font-size:16px}#briefs p{font-size:14px}}
+</style>
 <header><a href="./" class="brand" id="home"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#284ef0"/><path fill="none" stroke="white" stroke-width="4" d="M26 10H14a4 4 0 0 0 0 8h8a4 4 0 0 1 0 8H10"/></svg>Stanley Lab</a><a href="https://github.com/styoo79-bot" target="_blank" rel="noopener">GitHub ↗</a></header>
 <main><section><canvas aria-hidden="true"></canvas><small>STANLEY’S PERSONAL PROJECTS</small><h1>Stanley Lab<span>.</span></h1><p>일상에 필요한 작은 도구들을 만듭니다.</p></section>
 <div class="line"><h2>프로젝트</h2><span id="total"></span></div><div class="grid"></div></main>
 <footer><span>© 2026 Stanley Lab</span><span>Made by Stanley</span></footer>
 <dialog class="guam" aria-labelledby="title"><div class="line"><h2 id="title"></h2><button id="close" aria-label="닫기">×</button></div><div id="fields"></div><output aria-live="polite"></output><p id="note"></p></dialog>
+<dialog id="today" aria-labelledby="newsTitle"><div class="line"><h2 id="newsTitle">오늘의 이슈 10</h2><button aria-label="뉴스 닫기" id="endNews">×</button></div><p id="edition" role="status"></p><div id="briefs"></div></dialog>
 <script>
 const $=s=>document.querySelector(s), cv=$('canvas'), ctx=cv.getContext('2d')
 function draw(){
@@ -44,14 +53,15 @@ ctx.fillStyle='#1539c214';ctx.fill();ctx.strokeStyle='hsl('+(220-t*62)+' 100% '+
 for(let [x,y] of [[-191,-79],[176,70],[-58,-114]]){ctx.fillStyle='#b5ffdf';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}}
 new ResizeObserver(draw).observe(cv)
 const apps=[
+['DAILY · 06:00 KST','오늘의 이슈 10','국내외 주요 소식 10건을 요약과 원문으로 살펴보세요.','#254cd8','#e8efff','M4 3h16v18H4z M8 8h8M8 12h8M8 16h5'],
 ['TRAVEL','여행준비','괌 숙소 비교, 여행 예산과 준비 체크리스트','#b85618','#ffeddc','M3 11l8-2 6-6q4-2 3 2l-5 7 1 8-2 1-4-7-5 2-2-1 4-2z']]
-$('#home').href=location.href
+$('#home').href=location.pathname
 $('#total').textContent=apps.length+'개 도구'
 const dlg=$('dialog'),fields=$('#fields'),out=$('output'),note=$('#note')
 apps.forEach(([tag,title,desc,fg,bg,path])=>{
 let b=document.createElement('button');b.className='card';b.style.cssText='--fg:'+fg+';--bg:'+bg
 b.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg><span class="tag">'+tag+'</span><b>'+title+'</b><p>'+desc+'</p>'
-b.onclick=()=>{$('#title').textContent=title;openGuam();dlg.showModal();dlg.scrollTop=0};$('.grid').append(b)})
+b.onclick=()=>{if(tag.startsWith('DAILY')){location.hash='today';return}$('#title').textContent=title;openGuam();dlg.showModal();dlg.scrollTop=0};$('.grid').append(b)})
 $('#close').onclick=()=>dlg.close()
 const guamGuide=`
 <div class="guide"><small>GUAM · TRAVEL GUIDE</small>
@@ -100,4 +110,38 @@ out.textContent='준비 완료 '+count+' / '+tasks.length
 note.textContent=available?'체크한 내용은 이 브라우저에만 저장됩니다.':'이 브라우저에서는 체크한 내용이 저장되지 않습니다.'}
 refresh()
 }
+const news=$('#today'),list=$('#briefs'),edition=$('#edition')
+function node(parent,tag,value){
+ const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
+}
+async function loadNews(){
+ try{
+  const response=await fetch('./issues.json',{cache:'no-store'})
+  if(!response.ok)throw Error()
+  const {date,items}=await response.json()
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||items.length!==10)throw Error()
+  const fragment=document.createDocumentFragment()
+  items.forEach(({category,title,summary,source,url,published},i)=>{
+   if(new URL(url).protocol!=='https:')throw Error()
+   const row=node(fragment,'article','')
+   node(row,'strong',String(i+1).padStart(2,'0'));node(row,'small',category)
+   node(row,'h3',title);node(row,'p',summary)
+   const link=node(row,'a',source+' · '+published+' · 원문 ↗')
+   link.href=url;link.rel='noopener noreferrer';link.target='_blank'
+  })
+  list.replaceChildren(fragment)
+  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})
+  edition.textContent=(today===date?'':'최근 발행본 · ')+date+'  |  매일 오전 6시 업데이트 시작 (한국 시간)'
+ }catch{edition.textContent='소식을 불러오지 못했습니다. ';node(edition,'button','다시 시도').onclick=loadNews}
+}
+function routeNews(){
+ if(location.hash!=='#today'){if(news.open)news.close();return}
+ if(!news.open){news.showModal();news.scrollTop=0}
+ edition.textContent='소식을 불러오는 중입니다.';loadNews()
+}
+$('#endNews').onclick=()=>news.close()
+news.onclose=()=>{if(location.hash==='#today')history.replaceState(null,'',location.pathname+location.search)}
+window.addEventListener('hashchange',routeNews)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&news.open)loadNews()})
+routeNews()
 </script></html>
