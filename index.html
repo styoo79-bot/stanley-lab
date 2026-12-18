@@ -29,6 +29,19 @@ dialog.guam{width:min(94%,600px);max-height:90dvh;overscroll-behavior:contain}
 #briefs small{color:#245bb0;letter-spacing:0}#briefs h3{margin:6px 0;font-size:18px;line-height:1.45}
 #briefs p{color:#48556d;font-size:15px}#briefs a{display:inline-block;color:#264dc4;font-size:13px;padding:10px 0 3px}
 @media(max-width:500px){#briefs{padding:0 14px}#briefs article{padding-left:30px}#briefs strong{font-size:17px}#briefs h3{font-size:16px}#briefs p{font-size:14px}}
+#portfolio{max-height:90dvh;overscroll-behavior:contain}
+#portfolio button{padding:9px;color:#086b60;font-weight:bold}
+#portfolio .line button{font-size:25px}
+#summary{background:#e6f7f2;color:#07594f;padding:16px;border-radius:16px;line-height:1.7;overflow-wrap:anywhere}
+#summary b{display:block;font-size:24px}
+#portfolio article{border-bottom:1px solid #dde6ed;padding:12px 0;overflow-wrap:anywhere}
+#portfolio article button{font-size:13px}
+#portfolio #saveAsset{background:#087369;color:white;border-radius:10px;padding:12px 20px}
+#portfolio form{margin:12px 0}
+#portfolio form div{display:flex;gap:10px;margin-bottom:14px}
+#portfolio label{flex:1;min-width:0}
+#storageMsg{color:#a33}
+@media(max-width:420px){#portfolio{padding:16px}}
 </style>
 <header><a href="./" class="brand" id="home"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#284ef0"/><path fill="none" stroke="white" stroke-width="4" d="M26 10H14a4 4 0 0 0 0 8h8a4 4 0 0 1 0 8H10"/></svg>Stanley Lab</a><a href="https://github.com/styoo79-bot" target="_blank" rel="noopener">GitHub ↗</a></header>
 <main><section><canvas aria-hidden="true"></canvas><small>STANLEY’S PERSONAL PROJECTS</small><h1>Stanley Lab<span>.</span></h1><p>일상에 필요한 작은 도구들을 만듭니다.</p></section>
@@ -36,6 +49,18 @@ dialog.guam{width:min(94%,600px);max-height:90dvh;overscroll-behavior:contain}
 <footer><span>© 2026 Stanley Lab</span><span>Made by Stanley</span></footer>
 <dialog class="guam" aria-labelledby="title"><div class="line"><h2 id="title"></h2><button id="close" aria-label="닫기">×</button></div><div id="fields"></div><output aria-live="polite"></output><p id="note"></p></dialog>
 <dialog id="today" aria-labelledby="newsTitle"><div class="line"><h2 id="newsTitle">오늘의 이슈 10</h2><button aria-label="뉴스 닫기" id="endNews">×</button></div><p id="edition" role="status"></p><div id="briefs"></div></dialog>
+<dialog id="portfolio" aria-labelledby="portfolioTitle">
+<div class="line"><h2 id="portfolioTitle">내 투자현황</h2><button id="exitPortfolio" aria-label="투자현황 닫기">×</button></div>
+<div id="summary" aria-live="polite"></div>
+<form id="assetForm" autocomplete="off">
+<label>계좌 별칭 또는 종목명<input id="assetName" required maxlength="50" pattern=".*\S.*" placeholder="예) 연금저축"></label>
+<div><label>투자원금 (원)<input id="principal" required type="number" inputmode="numeric" min="1" max="99999999999999"></label>
+<label>평가금액 (원)<input id="valuation" required type="number" inputmode="numeric" min="0" max="99999999999999"></label></div>
+<button id="saveAsset">항목 추가</button> <button type="button" id="cancelEdit" hidden>취소</button>
+</form>
+<p>직접 입력한 금액은 이 브라우저에만 저장됩니다. 공용 기기에서는 입력을 피하세요. 사이트 데이터를 삭제하면 기록도 사라집니다.</p>
+<p role="alert" id="storageMsg"></p><div id="assets"></div>
+</dialog>
 <script>
 const $=s=>document.querySelector(s), cv=$('canvas'), ctx=cv.getContext('2d')
 function draw(){
@@ -54,6 +79,7 @@ for(let [x,y] of [[-191,-79],[176,70],[-58,-114]]){ctx.fillStyle='#b5ffdf';ctx.b
 new ResizeObserver(draw).observe(cv)
 const apps=[
 ['DAILY · 06:00 KST','오늘의 이슈 10','국내외 주요 소식 10건을 요약과 원문으로 살펴보세요.','#254cd8','#e8efff','M4 3h16v18H4z M8 8h8M8 12h8M8 16h5'],
+['PORTFOLIO','내 투자현황','계좌나 종목별로 원금과 평가금액을 입력하고 수익률을 확인하세요.','#057464','#def7ef','M3 4v17h18M6 15l5-6 4 3 6-8M15 4h6v6'],
 ['TRAVEL','여행준비','괌 숙소 비교, 여행 예산과 준비 체크리스트','#b85618','#ffeddc','M3 11l8-2 6-6q4-2 3 2l-5 7 1 8-2 1-4-7-5 2-2-1 4-2z']]
 $('#home').href=location.pathname
 $('#total').textContent=apps.length+'개 도구'
@@ -61,7 +87,7 @@ const dlg=$('dialog'),fields=$('#fields'),out=$('output'),note=$('#note')
 apps.forEach(([tag,title,desc,fg,bg,path])=>{
 let b=document.createElement('button');b.className='card';b.style.cssText='--fg:'+fg+';--bg:'+bg
 b.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg><span class="tag">'+tag+'</span><b>'+title+'</b><p>'+desc+'</p>'
-b.onclick=()=>{if(tag.startsWith('DAILY')){location.hash='today';return}$('#title').textContent=title;openGuam();dlg.showModal();dlg.scrollTop=0};$('.grid').append(b)})
+b.onclick=()=>{if(tag==='PORTFOLIO'){location.hash='portfolio';return}if(tag.startsWith('DAILY')){location.hash='today';return}$('#title').textContent=title;openGuam();dlg.showModal();dlg.scrollTop=0};$('.grid').append(b)})
 $('#close').onclick=()=>dlg.close()
 const guamGuide=`
 <div class="guide"><small>GUAM · TRAVEL GUIDE</small>
@@ -144,4 +170,71 @@ news.onclose=()=>{if(location.hash==='#today')history.replaceState(null,'',locat
 window.addEventListener('hashchange',routeNews)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&news.open)loadNews()})
 routeNews()
+
+const portfolio=$('#portfolio'),form=$('#assetForm'),storageKey='stanley-portfolio-v1'
+let holdings=[],editing=-1
+const won=n=>n.toLocaleString('ko-KR')+'원'
+function performance(cost,value){
+ const gain=value-cost
+ return (gain>0?'+':'')+won(gain)+' ('+(100*gain/cost).toFixed(2)+'%)'
+}
+function resetAsset(){
+ editing=-1;form.reset();$('#cancelEdit').hidden=true;$('#saveAsset').textContent='항목 추가'
+}
+function renderAssets(){
+ const cost=holdings.reduce((s,a)=>s+a.cost,0),value=holdings.reduce((s,a)=>s+a.value,0)
+ const summary=$('#summary'),assets=$('#assets')
+ summary.textContent='총 평가금액'
+ node(summary,'b',won(value))
+ node(summary,'div','투자원금 '+won(cost))
+ node(summary,'div',cost?'평가손익 '+performance(cost,value):'첫 항목을 추가하면 손익과 수익률이 표시됩니다.')
+ assets.replaceChildren()
+ holdings.forEach(({name,cost,value},i)=>{
+  const row=node(assets,'article','')
+  node(row,'strong',name)
+  node(row,'p','원금 '+won(cost)+' · 평가금액 '+won(value))
+  node(row,'div',performance(cost,value))
+  node(row,'button','수정').onclick=()=>{
+   editing=i;$('#assetName').value=name;$('#principal').value=cost;$('#valuation').value=value
+   $('#saveAsset').textContent='수정 저장';$('#cancelEdit').hidden=false
+   $('#assetName').focus();form.scrollIntoView({block:'center'})
+  }
+  node(row,'button','삭제').onclick=()=>{
+   if(!confirm(name+' 항목을 삭제할까요?'))return
+   holdings.splice(i,1)
+   if(editing===i)resetAsset()
+   else if(editing>i)editing--
+   saveAssets()
+  }
+ })
+}
+function saveAssets(){
+ try{localStorage.setItem(storageKey,JSON.stringify(holdings));$('#storageMsg').textContent=''}
+ catch{$('#storageMsg').textContent='변경 내용을 저장하지 못했습니다. 현재 화면에서만 확인할 수 있습니다.'}
+ renderAssets()
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ const item={name:$('#assetName').value.trim(),cost:$('#principal').valueAsNumber,value:$('#valuation').valueAsNumber}
+ if(editing<0)holdings.push(item)
+ else holdings[editing]=item
+ resetAsset();saveAssets();portfolio.scrollTop=0
+}
+$('#cancelEdit').onclick=resetAsset
+$('#exitPortfolio').onclick=()=>portfolio.close()
+portfolio.onclose=()=>{
+ if(location.hash==='#portfolio')history.replaceState(null,'',location.pathname+location.search)
+}
+function routePortfolio(){
+ if(location.hash!=='#portfolio'){portfolio.close();return}
+ resetAsset()
+ try{
+  const data=JSON.parse(localStorage.getItem(storageKey)||'[]')
+  if(!Array.isArray(data)||!data.every(a=>typeof a.name==='string'&&Number.isSafeInteger(a.cost)&&a.cost>0&&Number.isSafeInteger(a.value)&&a.value>=0))throw Error()
+  holdings=data
+ }catch{$('#storageMsg').textContent='저장된 기록을 읽지 못했습니다. 브라우저 설정을 확인하세요.'}
+ renderAssets();portfolio.showModal();portfolio.scrollTop=0
+}
+window.addEventListener('hashchange',routePortfolio)
+routePortfolio()
 </script></html>
